@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Задачи • To-Do ノート{% endblock %}
+
+{% block content %}
+<main class="grid">
+  <!-- Left: tasks -->
+  <section class="panel">
+    <div class="head">
+      <h2>🎄 Список дел</h2>
+      <div class="ghost"><span class="spark"></span> To-Do mode</div>
+    </div>
+
+    <!-- Вариант 1: чисто фронт (JS добавляет задачи в DOM) -->
+    
+      <form method="post" action="{% url "add" %}" class="form">
+          {% csrf_token %}
+          <div class="input">
+            <input  name="title" type="text" placeholder="Добавь задачу… (например: купить гирлянду ✨)" required />
+          </div>
+      <button class="btn"  type="submit">+ Добавить</button>
+        </form>
+      
+      {#<button class="pill" id="filterBtn" type="button">Фильтр: Все</button>#}
+    
+    <div class="list" id="list">
+      {% for task in tasks  %}
+            <!-- Пример карточек (можно заменить на вывод из Django) -->
+          <article class="task {% if task.is_done %}is-done{%endif%}" data-status="{% if task.is_done %}done{%else%}doing{% endif %}">
+            <div class="t-left">
+              <form method="post"
+                      action="{% url 'done' task.id %}"
+                      class="check-form">
+                      {% csrf_token %}
+                       <button type="submit" class="check" title="Отметить выполнено">
+                          <span>{% if task.is_done %}✅{% else %}⏳{% endif %}</span>
+                      </button>
+              </form>
+              <div class="t-text">
+                <p class="name">{{task.title}}</p>
+                <div class="meta">
+                  {% if task.is_important %}
+                  <span class="tag doing"><b></b>Важно</span>
+                  {% endif %}
+                  {% if task.is_done %}
+                  <span class="tag star"><b></b> Готово</span>
+                  {%else%}
+                  <span class="tag star"><b></b> В процессе</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            <div class="actions">
+              <form method="post" action="{% url "delete" task.id%}">
+                {% csrf_token %}
+                <button class="iconbtn" title="Удалить" type="submit">🗑️</button>
+              </form>
+              <form method="post" action="{% url "important" task.id%}">
+                {% csrf_token %}
+                <button class="iconbtn" title="Важное" type="submit">{% if task.is_important %}⭐{%else%}☆{% endif %}</button>
+              </form>
+            </div>
+          </article>
+      {% endfor %}
+      
+    </div>
+  </section>
+
+  <!-- Right: stats -->
+  <aside class="panel">
+    <div class="head">
+      <h2>🌙 Панель</h2>
+      <div class="ghost">❄️ snow • ✨ glow</div>
+    </div>
+
+    <div class="side">
+      <div class="stat"><span>Всего задач</span><strong id="stTotal">{{total}}</strong></div>
+      <div class="stat"><span>Готово</span><strong id="stDone">{{done}}</strong></div>
+      <div class="stat"><span>В процессе</span><strong id="stDoing">{{doing}}</strong></div>
+      {#<div class="stat"><span>Запланировано</span><strong id="stTodo">1</strong></div>#}
+
+      <div class="chibi">
+        <div class="face">(｡•̀ᴗ-)✧</div>
+        <p><b>Подсказка:</b> сделай 1 маленькую задачу прямо сейчас — и поймаешь вайб победы ✨</p>
+        <div class="hint">
+          <span class="chip"><span class="dot green"></span> ✅ done</span>
+          <span class="chip"><span class="dot yellow"></span> ⏳ doing</span>
+          <span class="chip"><span class="dot"></span> ❄️ todo</span>
+        </div>
+      </div>
+
+      <p class="footer">© Winter Night UI • Vlad</p>
+    </div>
+  </aside>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/app.js' %}?v=123"></script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Регистрация • To-Do ノート{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <section class="panel auth-card">
+    <div class="head">
+      <h2>✨ Регистрация</h2>
+      <div class="ghost"><span class="spark"></span> Создай аккаунт</div>
+    </div>
+
+    <div class="auth-body">
+      <div class="auth-hero">
+        <div class="auth-icon">🎄</div>
+        <h3>Добро пожаловать!</h3>
+        <p>Зарегистрируйся, чтобы сохранять задачи и отмечать прогресс ✅</p>
+      </div>
+
+      <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+
+        {# Общие ошибки формы #}
+        {% if form.non_field_errors %}
+          <div class="alert alert-error">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        {# Поля формы (универсально для UserCreationForm и кастомных форм) #}
+        {% for field in form %}
+          <div class="field">
+            <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+            {{ field }}
+
+            {% if field.help_text %}
+              <div class="help">{{ field.help_text|safe }}</div>
+            {% endif %}
+
+            {% if field.errors %}
+              <div class="error">{{ field.errors }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button class="btn btn-full" type="submit">Создать аккаунт</button>
+
+        <div class="auth-links">
+          <span>Уже есть аккаунт?</span>
+          <a class="link" href="{% url 'login' %}">Войти</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+{% endblock %}
